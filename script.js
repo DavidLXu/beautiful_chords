@@ -18,6 +18,11 @@ class ChordProgressionApp {
         this.initializeElements();
         this.generatePiano();
         this.bindEvents();
+        
+        // Regenerate piano on window resize
+        window.addEventListener('resize', () => {
+            this.generatePiano();
+        });
     }
     
     initializeElements() {
@@ -32,17 +37,35 @@ class ChordProgressionApp {
         this.piano = document.getElementById('piano');
     }
     
+    getOctaveCount() {
+        // Determine octave count based on screen size
+        if (window.innerWidth <= 768) {
+            return 1; // Mobile: 1 octave
+        } else if (window.innerWidth <= 1200) {
+            return 2; // Tablet: 2 octaves
+        } else {
+            return 3; // Desktop: 3 octaves
+        }
+    }
+
     generatePiano() {
         this.piano.innerHTML = '';
         
-        // Generate 2 octaves starting from C
+        const octaveCount = this.getOctaveCount();
+        const whiteKeyWidth = this.getWhiteKeyWidth();
+        const blackKeyWidth = this.getBlackKeyWidth();
+        const keyHeights = this.getKeyHeights();
+        
+        // Generate octaves starting from C
         let whiteKeyIndex = 0;
-        for (let octave = 0; octave < 2; octave++) {
+        for (let octave = 0; octave < octaveCount; octave++) {
             for (let i = 0; i < this.whiteKeys.length; i++) {
                 const note = this.whiteKeys[i];
                 const key = document.createElement('div');
                 key.className = 'white-key';
                 key.dataset.note = note + (octave + 4);
+                key.style.width = whiteKeyWidth + 'px';
+                key.style.height = keyHeights.white + 'px';
                 
                 const label = document.createElement('div');
                 label.className = 'key-label';
@@ -57,19 +80,55 @@ class ChordProgressionApp {
         // Add black keys after white keys are positioned
         setTimeout(() => {
             const whiteKeys = this.piano.querySelectorAll('.white-key');
-            const blackKeyPositions = [0, 1, 3, 4, 5, 7, 8, 10, 11, 12]; // Positions for C#, D#, F#, G#, A# in 2 octaves
-            
-            blackKeyPositions.forEach((pos, index) => {
-                if (pos < whiteKeys.length - 1) {
-                    const whiteKey = whiteKeys[pos];
-                    const octave = Math.floor(index / 5);
-                    const blackNoteIndex = [1, 3, 6, 8, 10][index % 5]; // C#, D#, F#, G#, A#
+            this.generateBlackKeys(whiteKeys, octaveCount, blackKeyWidth, whiteKeyWidth, keyHeights);
+        }, 10);
+    }
+
+    getWhiteKeyWidth() {
+        const screenWidth = window.innerWidth;
+        if (screenWidth <= 768) {
+            return Math.max(35, (screenWidth - 80) / 7); // Mobile: fit 7 keys with padding
+        } else if (screenWidth <= 1200) {
+            return 40; // Tablet: medium size
+        } else {
+            return 45; // Desktop: larger keys
+        }
+    }
+
+    getBlackKeyWidth() {
+        const whiteKeyWidth = this.getWhiteKeyWidth();
+        return Math.max(20, whiteKeyWidth * 0.6); // Black keys are 60% of white key width
+    }
+
+    getKeyHeights() {
+        const screenWidth = window.innerWidth;
+        if (screenWidth <= 768) {
+            return { white: 140, black: 85 }; // Mobile heights
+        } else if (screenWidth <= 1200) {
+            return { white: 160, black: 100 }; // Tablet heights
+        } else {
+            return { white: 180, black: 110 }; // Desktop heights
+        }
+    }
+
+    generateBlackKeys(whiteKeys, octaveCount, blackKeyWidth, whiteKeyWidth, keyHeights) {
+        // Black key positions within each octave: after C, D, F, G, A
+        const blackKeyPattern = [0, 1, 3, 4, 5]; // Positions within octave
+        
+        for (let octave = 0; octave < octaveCount; octave++) {
+            blackKeyPattern.forEach((patternPos, index) => {
+                const whiteKeyIndex = octave * 7 + patternPos;
+                if (whiteKeyIndex < whiteKeys.length - 1) {
+                    const whiteKey = whiteKeys[whiteKeyIndex];
+                    const blackNoteIndex = [1, 3, 6, 8, 10][index]; // C#, D#, F#, G#, A#
                     const blackNote = this.notes[blackNoteIndex];
                     
                     const blackKey = document.createElement('div');
                     blackKey.className = 'black-key';
                     blackKey.dataset.note = blackNote + (octave + 4);
-                    blackKey.style.left = (whiteKey.offsetLeft + 28) + 'px';
+                    blackKey.style.width = blackKeyWidth + 'px';
+                    blackKey.style.height = keyHeights.black + 'px';
+                    blackKey.style.left = (whiteKey.offsetLeft + whiteKeyWidth - blackKeyWidth/2) + 'px';
                     
                     const blackLabel = document.createElement('div');
                     blackLabel.className = 'key-label';
@@ -79,7 +138,7 @@ class ChordProgressionApp {
                     this.piano.appendChild(blackKey);
                 }
             });
-        }, 10);
+        }
     }
     
     getScaleNotes(key) {

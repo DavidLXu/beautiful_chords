@@ -126,23 +126,26 @@ button:hover {
     display: flex;
     justify-content: center;
     margin-bottom: 30px;
-    padding: 20px;
+    padding: 15px;
     background: #2d3748;
     border-radius: 10px;
+    overflow-x: auto;
 }
 
 .piano {
     position: relative;
     display: flex;
     background: #1a1a1a;
-    padding: 20px;
+    padding: 15px;
     border-radius: 10px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    min-width: fit-content;
 }
 
 .white-key {
-    width: 40px;
-    height: 200px;
+    /* Default desktop size - will be overridden by JavaScript */
+    width: 45px;
+    height: 180px;
     background: white;
     border: 2px solid #ccc;
     border-radius: 0 0 5px 5px;
@@ -150,6 +153,9 @@ button:hover {
     position: relative;
     cursor: pointer;
     transition: all 0.2s;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
 }
 
 .white-key:hover {
@@ -163,16 +169,20 @@ button:hover {
 }
 
 .black-key {
+    /* Default desktop size - will be overridden by JavaScript */
     width: 28px;
-    height: 120px;
+    height: 110px;
     background: #333;
     border: 1px solid #000;
     border-radius: 0 0 3px 3px;
     position: absolute;
-    top: 20px;
+    top: 15px;
     cursor: pointer;
     z-index: 2;
     transition: all 0.2s;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
 }
 
 .black-key:hover {
@@ -186,19 +196,17 @@ button:hover {
 }
 
 .key-label {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: bold;
     color: #666;
+    margin-bottom: 8px;
+    user-select: none;
 }
 
 .black-key .key-label {
     color: #ccc;
-    bottom: 5px;
-    font-size: 10px;
+    font-size: 9px;
+    margin-bottom: 5px;
 }
 
 .instructions {
@@ -223,25 +231,102 @@ button:hover {
     margin-bottom: 5px;
 }
 
+/* Mobile styles */
 @media (max-width: 768px) {
+    .piano-container {
+        padding: 10px;
+        margin-bottom: 20px;
+    }
+    
     .piano {
-        overflow-x: auto;
-        width: 100%;
+        padding: 10px;
+        justify-content: center;
+    }
+    
+    .white-key {
+        height: 140px;
+        margin-right: 1px;
+    }
+    
+    .black-key {
+        height: 85px;
+        top: 10px;
+    }
+    
+    .key-label {
+        font-size: 10px;
+        margin-bottom: 6px;
+    }
+    
+    .black-key .key-label {
+        font-size: 8px;
+        margin-bottom: 4px;
     }
     
     .chord-info {
         grid-template-columns: 1fr;
         gap: 20px;
+        padding: 15px;
     }
     
     .controls {
         flex-direction: column;
         align-items: stretch;
+        gap: 15px;
     }
     
     .control-group {
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
+    }
+    
+    h1 {
+        font-size: 2em;
+        margin-bottom: 20px;
+    }
+    
+    #chord-name {
+        font-size: 1.5em;
+    }
+}
+
+/* Tablet styles */
+@media (min-width: 769px) and (max-width: 1200px) {
+    .piano-container {
+        padding: 12px;
+    }
+    
+    .piano {
+        padding: 12px;
+    }
+    
+    .white-key {
+        height: 160px;
+    }
+    
+    .black-key {
+        height: 100px;
+        top: 12px;
+    }
+}
+
+/* Desktop styles */
+@media (min-width: 1201px) {
+    .piano-container {
+        padding: 15px;
+    }
+    
+    .piano {
+        padding: 15px;
+    }
+    
+    .white-key {
+        height: 180px;
+    }
+    
+    .black-key {
+        height: 110px;
+        top: 15px;
     }
 }
